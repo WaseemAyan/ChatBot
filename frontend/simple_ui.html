@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Operations AI - Free Version</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .mode-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .upload-section {
+            margin-bottom: 25px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .file-label:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .upload-btn {
+            margin-top: 10px;
+            padding: 10px 20px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: #38a169;
+        }
+
+        .upload-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .stats-box {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .stats-box h3 {
+            color: #2d3748;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stats-item:last-child {
+            border-bottom: none;
+        }
+
+        .stats-label {
+            color: #4a5568;
+            font-size: 0.9em;
+        }
+
+        .stats-value {
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+            white-space: pre-line;
+        }
+
+        .message.user .message-bubble {
+            background: #667eea;
+            color: white;
+        }
+
+        .message.assistant .message-bubble {
+            background: white;
+            color: #2d3748;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 24px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            padding: 12px 28px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .send-btn:hover {
+            background: #5568d3;
+        }
+
+        .send-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .status-message {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .status-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-error {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .info-box {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #e6f7ff;
+            border-radius: 8px;
+            border-left: 4px solid #1890ff;
+        }
+
+        .info-box h4 {
+            margin-bottom: 8px;
+            color: #0050b3;
+        }
+
+        .info-box p {
+            font-size: 0.9em;
+            color: #003a8c;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Business Operations AI</h1>
+            <p>Upload your financial CSVs and ask questions - No API Key Required!</p>
+            <div class="mode-badge" id="modeBadge">🏠 Free Mode</div>
+        </div>
+
+        <div class="main-content">
+            <div class="panel">
+                <h2>📁 Data Management</h2>
+
+                <div class="info-box">
+                    <h4>🎉 100% Free!</h4>
+                    <p>This version works without any API key. Questions are answered using smart keyword matching or
+                        local AI (if you have Ollama installed).</p>
+                </div>
+
+                <div class="upload-section">
+                    <label for="fileInput" class="file-label">
+                        Choose CSV File
+                    </label>
+                    <input type="file" id="fileInput" class="file-input" accept=".csv">
+                    <div style="margin-top: 10px; color: #666; font-size: 0.9em;">
+                        <span id="fileName">No file selected</span>
+                    </div>
+                    <button onclick="uploadFile()" class="upload-btn" id="uploadBtn" disabled>
+                        Upload & Process
+                    </button>
+                </div>
+
+                <div id="uploadStatus"></div>
+
+                <div class="stats-box">
+                    <h3>Database Statistics</h3>
+                    <div id="stats">
+                        <div class="stats-item">
+                            <span class="stats-label">Total Transactions:</span>
+                            <span class="stats-value">0</span>
+                        </div>
+                        <div class="stats-item">
+                            <span class="stats-label">Total Revenue:</span>
+                            <span class="stats-value">$0.00</span>
+                        </div>
+                        <div class="stats-item">
+                            <span class="stats-label">Total Expenses:</span>
+                            <span class="stats-value">$0.00</span>
+                        </div>
+                        <div class="stats-item">
+                            <span class="stats-label">Total Profit:</span>
+                            <span class="stats-value">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>💬 Chat with Your Data</h2>
+
+                <div class="chat-container">
+                    <div class="messages" id="messages">
+                        <div class="message assistant">
+                            <div class="message-bubble">
+                                👋 Hello! I'm your Business Operations AI assistant.
+                                Upload your financial CSV files and ask me questions about your revenue,
+                                expenses, and profit.
+
+                                Try asking:
+                                • "What was revenue last month?"
+                                • "Show me profit for Q4 2024"
+                                • "Give me a financial summary"
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-area">
+                        <input type="text" id="messageInput" class="message-input"
+                            placeholder="Ask me about your finances..." onkeypress="handleKeyPress(event)">
+                        <button onclick="sendMessage()" class="send-btn" id="sendBtn">
+                            Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Detect backend URL - default to port 8000 if running locally on another port (like Live Server)
+        const isLocalhouse = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const API_BASE = (isLocalhouse && window.location.port !== '8000')
+            ? `http://${window.location.hostname}:8000/api`
+            : window.location.origin + '/api';
+
+        // File input handling
+        document.getElementById('fileInput').addEventListener('change', function (e) {
+            const fileName = e.target.files[0]?.name || 'No file selected';
+            document.getElementById('fileName').textContent = fileName;
+            document.getElementById('uploadBtn').disabled = !e.target.files[0];
+        });
+
+        // Load stats on page load
+        loadStats();
+
+        async function uploadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showStatus('Please select a file', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const uploadBtn = document.getElementById('uploadBtn');
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Processing...';
+
+            try {
+                const response = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showStatus(
+                        `✅ Successfully processed ${result.processed_rows} transactions from ${result.filename}`,
+                        'success'
+                    );
+                    loadStats();
+                    fileInput.value = '';
+                    document.getElementById('fileName').textContent = 'No file selected';
+                } else {
+                    showStatus(`❌ Error: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Upload failed: ${error.message}`, 'error');
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Upload & Process';
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                const stats = await response.json();
+
+                const statsHtml = `
+                    <div class="stats-item">
+                        <span class="stats-label">Total Transactions:</span>
+                        <span class="stats-value">${stats.total_transactions}</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-label">Total Revenue:</span>
+                        <span class="stats-value">$${stats.total_revenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-label">Total Expenses:</span>
+                        <span class="stats-value">$${stats.total_expenses.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-label">Total Profit:</span>
+                        <span class="stats-value">$${stats.total_profit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    </div>
+                    ${stats.date_range.earliest ? `
+                    <div class="stats-item">
+                        <span class="stats-label">Date Range:</span>
+                        <span class="stats-value">${stats.date_range.earliest} to ${stats.date_range.latest}</span>
+                    </div>
+                    ` : ''}
+                `;
+
+                document.getElementById('stats').innerHTML = statsHtml;
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const question = input.value.trim();
+
+            if (!question) return;
+
+            // Add user message
+            addMessage(question, 'user');
+            input.value = '';
+
+            // Disable input
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+            input.disabled = true;
+
+            // Add loading message
+            const loadingId = addLoadingMessage();
+
+            try {
+                // Use local chat endpoint (no API key needed)
+                const response = await fetch(`${API_BASE}/chat-local`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        question: question
+                    })
+                });
+
+                const result = await response.json();
+
+                // Remove loading message
+                removeMessage(loadingId);
+
+                if (response.ok) {
+                    addMessage(result.answer, 'assistant');
+
+                    // Update mode badge
+                    const modeBadge = document.getElementById('modeBadge');
+                    if (result.mode === 'ollama') {
+                        modeBadge.textContent = '🚀 Using Ollama (Local AI)';
+                        modeBadge.style.background = 'rgba(72, 187, 120, 0.3)';
+                    } else {
+                        modeBadge.textContent = '🎯 Rule-Based Mode';
+                        modeBadge.style.background = 'rgba(255, 255, 255, 0.2)';
+                    }
+                } else {
+                    addMessage(`Error: ${result.detail || 'Failed to process question'}`, 'assistant');
+                }
+            } catch (error) {
+                removeMessage(loadingId);
+                addMessage(`Error: ${error.message}`, 'assistant');
+            } finally {
+                sendBtn.disabled = false;
+                input.disabled = false;
+                input.focus();
+            }
+        }
+
+        function addMessage(text, role) {
+            const messages = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            messageDiv.innerHTML = `<div class="message-bubble">${text}</div>`;
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function addLoadingMessage() {
+            const messages = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            const id = 'loading-' + Date.now();
+            messageDiv.id = id;
+            messageDiv.className = 'message assistant';
+            messageDiv.innerHTML = `<div class="message-bubble"><div class="loading"></div></div>`;
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+            return id;
+        }
+
+        function removeMessage(id) {
+            const element = document.getElementById(id);
+            if (element) element.remove();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('uploadStatus');
+            statusDiv.innerHTML = `<div class="status-message status-${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+
+</html>
